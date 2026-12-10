@@ -22,6 +22,16 @@ EasyExperienceBar.darkDefaults = {
     quest      = { r = 0.65882352941176, g = 0.08627450980392, b = 0.08627450980392, a = 1 },
     text       = { r = 0.90196078431373, g = 0.87058823529412, b = 0.87058823529412, a = 1 },
 }
+ -- Determine version
+local _,_,_,version = _G.GetBuildInfo()
+
+if version < 120000 then
+    EasyExperienceBar.RETAIL = false
+    EasyExperienceBar.FOREVER = true
+else
+    EasyExperienceBar.RETAIL = true
+    EasyExperienceBar.FOREVER = false
+end
 
 -- @returns the colour for a bar part while Dark Mode is on, nil otherwise
 function EasyExperienceBar:GetDarkColour(part)
@@ -285,11 +295,11 @@ function EasyExperienceBar:Options()
                                          end
                     end,
             },
-             showGegments = {
+             showSegments = {
                 type = 'toggle',
                 order = 15,
                 name = L["Show Segments"],
-                desc = L["Disables a vertical line every 10% of the bar"],
+                desc = L["Displays a vertical line at regular intervals along the bar"],
                 width = "normal",
                 get = function(info)  return EasyExperienceBar.global.showTicks end,
                 set = function(info,val) if EasyExperienceBar.global.showTicks then
@@ -753,14 +763,21 @@ end
 function EasyExperienceBar:CreateTickMarks(parent)
     local tickMarks = {}
     local barWidth = parent:GetWidth()
+    local numTicks
 
-    for i = 1, 9 do
+    if EasyExperienceBar.RETAIL then
+        numTicks = 10
+    else
+        numTicks = 20
+    end
+
+    for i = 1, (numTicks - 1) do
         local tickMark = parent:CreateTexture(nil, "OVERLAY")
         tickMark:SetTexture("Interface/Buttons/WHITE8X8")
         tickMark:SetVertexColor(1, 1, 1, 0.6)
         tickMark:SetWidth(1)
-        tickMark:SetPoint("TOP", parent, "TOPLEFT", barWidth * i / 10, 0)
-        tickMark:SetPoint("BOTTOM", parent, "BOTTOMLEFT", barWidth * i / 10, 0)
+        tickMark:SetPoint("TOP", parent, "TOPLEFT", (barWidth * i) / numTicks, 0)
+        tickMark:SetPoint("BOTTOM", parent, "BOTTOMLEFT", (barWidth * i) / numTicks, 0)
         tickMarks[i] = tickMark
         if not EasyExperienceBar.global.showTicks then
             tickMark:Hide()
@@ -919,7 +936,7 @@ function EasyExperienceBar:Resize()
     EasyExperienceBar.QuestBar:SetSize(EasyExperienceBar.global.barWidth, EasyExperienceBar.global.barHeight)
 
     for i, tickMark in ipairs(EasyExperienceBar.TickMarks) do
-        local xOffset = EasyExperienceBar.global.barWidth * i / 10
+        local xOffset = EasyExperienceBar.global.barWidth * i / (#EasyExperienceBar.TickMarks + 1)
         tickMark:ClearAllPoints()
         tickMark:SetPoint("TOP", EasyExperienceBar.ProgressBar, "TOPLEFT", xOffset, 0)
         tickMark:SetPoint("BOTTOM", EasyExperienceBar.ProgressBar, "BOTTOMLEFT", xOffset, 0)
